@@ -18,6 +18,8 @@ nxExt = int(nx/5.0)
 
 # X axis
 x = np.linspace(0, 1.0, nx+nxExt)
+xmin = (nx/2-nxExt)/(nx+nxExt)
+xmax = (nx/2+2*nxExt)/(nx+nxExt)
 
 # Mixing size (have an impact if lower than nxExt or nyExt)
 nmix = 12
@@ -52,16 +54,6 @@ ymax = 0.32
 # Shifting value
 shift = int((nx+nxExt)/2-(nx+nxExt/2))
 
-# Plot
-fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
-ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
-ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o")
-ax.plot(x[-shift-1], init[nx-1], 'black', marker="o")
-ax.set_xlim(0.0, 1.0)
-ax.set_ylim(ymin, ymax)
-plt.savefig('detail_init.pdf', format='pdf', dpi=300)
-plt.close()
-os.system('pdfcrop detail_init.pdf detail_init.pdf')
 
 # Fill (E) with a spline
 spline = copy.deepcopy(init)
@@ -81,27 +73,14 @@ for jx in range(nxExt):
   zj = float(jx+1)
   spline[nx+jx] = za+zj*(zb+zj*(zc+zd*zj))
 
-# Plot
-fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
-ax.plot(x, np.roll(spline, shift), 'black', linestyle=(0, (2, 2)), linewidth=w)
-ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
-ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o")
-ax.plot(x[-shift-1], init[nx-1], 'black', marker="o")
-ax.hlines(y=np.max(init[0:nx]), xmin=0.4, xmax=0.52, linewidth=2, color='indianred')
-ax.set_xlim(0.0, 1.0)
-ax.set_ylim(ymin, ymax)
-plt.savefig('detail_spline.pdf', format='pdf', dpi=300)
-plt.close()
-os.system('pdfcrop detail_spline.pdf detail_spline.pdf')
-
 # Fill (E) with symmetric or anti-symmetry value
-sym = copy.deepcopy(init)
-antisym = copy.deepcopy(init)
+symLeft = copy.deepcopy(init)
+antisymLeft = copy.deepcopy(init)
 for jx in range(nxExt):
-   sym[nx+jx] = init[nx-2-jx]
-   antisym[nx+jx] = 2.0*init[nx-1]-init[nx-2-jx]
-sym[0] = np.NaN
-antisym[0] = np.NaN
+   symLeft[nx+jx] = init[nx-2-jx]
+   antisymLeft[nx+jx] = 2.0*init[nx-1]-init[nx-2-jx]
+symLeft[0] = np.NaN
+antisymLeft[0] = np.NaN
 
 # Mixing mask
 mixing = np.full(shape=nxExt, fill_value=np.NaN)
@@ -115,22 +94,8 @@ for jx in range(nxExt):
 # Mixed value
 mixedLeft = copy.deepcopy(init)
 for jx in range(nxExt):
-  mixedLeft[nx+jx] = mixing[jx]*antisym[nx+jx]+(1.0-mixing[jx])*sym[nx+jx]
+  mixedLeft[nx+jx] = mixing[jx]*antisymLeft[nx+jx]+(1.0-mixing[jx])*symLeft[nx+jx]
 mixedLeft[0] = np.NaN
-
-# Plot
-fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
-ax.plot(x, np.roll(sym, shift), 'deepskyblue', linewidth=w)
-ax.plot(x, np.roll(antisym, shift), 'indianred', linewidth=w)
-ax.plot(x, np.roll(mixedLeft, shift), 'dimgray', linestyle=(0, (2, 2)), linewidth=w)
-ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
-ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o")
-ax.plot(x[-shift-1], init[nx-1], 'black', marker="o")
-ax.set_xlim(0.0, 1.0)
-ax.set_ylim(ymin, ymax)
-plt.savefig('detail_mix_left.pdf', format='pdf', dpi=300)
-plt.close()
-os.system('pdfcrop detail_mix_left.pdf detail_mix_left.pdf')
 
 # Wide mixing mask
 mixingWide = np.full(shape=nxExt, fill_value=np.NaN)
@@ -144,31 +109,18 @@ for jx in range(nxExt):
 # Mixed value
 mixedWideLeft = copy.deepcopy(init)
 for jx in range(nxExt):
-  mixedWideLeft[nx+jx] = mixingWide[jx]*antisym[nx+jx]+(1.0-mixingWide[jx])*sym[nx+jx]
+  mixedWideLeft[nx+jx] = mixingWide[jx]*antisymLeft[nx+jx]+(1.0-mixingWide[jx])*symLeft[nx+jx]
 mixedWideLeft[0] = np.NaN
 
-# Plot
-fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
-ax.plot(x, np.roll(sym, shift), 'deepskyblue', linewidth=w)
-ax.plot(x, np.roll(antisym, shift), 'indianred', linewidth=w)
-ax.plot(x, np.roll(mixedWideLeft, shift), 'dimgray', linestyle=(0, (2, 2)), linewidth=w)
-ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
-ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o")
-ax.plot(x[-shift-1], init[nx-1], 'black', marker="o")
-ax.set_xlim(0.0, 1.0)
-ax.set_ylim(ymin, ymax)
-plt.savefig('detail_mix_wide_left.pdf', format='pdf', dpi=300)
-plt.close()
-os.system('pdfcrop detail_mix_wide_left.pdf detail_mix_wide_left.pdf')
 
 # Fill (E) with symmetric or anti-symmetry value
-sym = copy.deepcopy(init)
-antisym = copy.deepcopy(init)
+symRight = copy.deepcopy(init)
+antisymRight = copy.deepcopy(init)
 for jx in range(nxExt):
-   sym[nx+nxExt-1-jx] = init[jx+1]
-   antisym[nx+nxExt-1-jx] = 2.0*init[0]-init[jx+1]
-sym[nx-1] = np.NaN
-antisym[nx-1] = np.NaN
+   symRight[nx+nxExt-1-jx] = init[jx+1]
+   antisymRight[nx+nxExt-1-jx] = 2.0*init[0]-init[jx+1]
+symRight[nx-1] = np.NaN
+antisymRight[nx-1] = np.NaN
 
 # Mixing mask
 mixing = np.full(shape=nxExt, fill_value=np.NaN)
@@ -182,22 +134,8 @@ for jx in range(nxExt):
 # Mixed value
 mixedRight = copy.deepcopy(init)
 for jx in range(nxExt):
-  mixedRight[nx+nxExt-1-jx] = mixing[jx]*antisym[nx+nxExt-1-jx]+(1.0-mixing[jx])*sym[nx+nxExt-1-jx]
+  mixedRight[nx+nxExt-1-jx] = mixing[jx]*antisymRight[nx+nxExt-1-jx]+(1.0-mixing[jx])*symRight[nx+nxExt-1-jx]
 mixedRight[nx-1] = np.NaN
-
-# Plot
-fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
-ax.plot(x, np.roll(sym, shift), 'deepskyblue', linewidth=w)
-ax.plot(x, np.roll(antisym, shift), 'indianred', linewidth=w)
-ax.plot(x, np.roll(mixedRight, shift), 'dimgray', linestyle=(0, (2, 2)), linewidth=w)
-ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
-ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o")
-ax.plot(x[-shift-1], init[nx-1], 'black', marker="o")
-ax.set_xlim(0.0, 1.0)
-ax.set_ylim(ymin, ymax)
-plt.savefig('detail_mix_right.pdf', format='pdf', dpi=300)
-plt.close()
-os.system('pdfcrop detail_mix_right.pdf detail_mix_right.pdf')
 
 # Boyd mask
 boyd = np.full(shape=nxExt, fill_value=np.NaN)
@@ -210,17 +148,120 @@ final = copy.deepcopy(init)
 for jx in range(nxExt):
   final[nx+jx] = boyd[jx]*mixedLeft[nx+jx]+(1.0-boyd[jx])*mixedRight[nx+jx]
 
+# Plot
+fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
+ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
+ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o", markersize=10.0)
+ax.plot(x[-shift-1], init[nx-1], 'black', marker="o", markersize=10.0)
+ax.set_xlim(xmin, xmax)
+ax.set_ylim(ymin, ymax)
+ax.text(0.5,0.0,"?",fontsize=100,horizontalalignment='center',verticalalignment='center')
+plt.savefig('detail_init.pdf', format='pdf', dpi=300)
+plt.close()
+os.system('pdfcrop detail_init.pdf detail_init.pdf')
+
+# Plot
+fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
+ax.plot(x, np.roll(spline, shift), 'black', linestyle=(0, (3, 1)), linewidth=w)
+ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
+ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o", markersize=10.0)
+ax.plot(x[-shift-1], init[nx-1], 'black', marker="o", markersize=10.0)
+ax.hlines(y=np.max(init[0:nx]), xmin=0.4, xmax=0.52, linewidth=2, color='indianred')
+ax.set_xlim(xmin, xmax)
+ax.set_ylim(ymin, ymax)
+plt.savefig('detail_spline.pdf', format='pdf', dpi=300)
+plt.close()
+os.system('pdfcrop detail_spline.pdf detail_spline.pdf')
+
+# Plot
+fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
+ax.plot(x, np.roll(symLeft, shift), 'deepskyblue', linewidth=w)
+ax.plot(x, np.roll(antisymLeft, shift), 'indianred', linewidth=w)
+ax.plot(x, np.roll(mixedLeft, shift), 'black', linestyle=(0, (3, 1)), linewidth=w)
+ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
+ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o", markersize=10.0)
+ax.plot(x[-shift-1], init[nx-1], 'black', marker="o", markersize=10.0)
+ax.set_xlim(xmin, xmax)
+ax.set_ylim(ymin, ymax)
+plt.savefig('detail_mix_left.pdf', format='pdf', dpi=300)
+plt.close()
+os.system('pdfcrop detail_mix_left.pdf detail_mix_left.pdf')
+
+# Plot
+fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
+ax.plot(x, np.roll(symLeft, shift), 'deepskyblue', linewidth=w)
+ax.plot(x, np.roll(antisymLeft, shift), 'indianred', linewidth=w)
+ax.plot(x, np.roll(mixedWideLeft, shift), 'black', linestyle=(0, (3, 1)), linewidth=w)
+ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
+ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o", markersize=10.0)
+ax.plot(x[-shift-1], init[nx-1], 'black', marker="o", markersize=10.0)
+ax.set_xlim(xmin, xmax)
+ax.set_ylim(ymin, ymax)
+plt.savefig('detail_mix_wide_left.pdf', format='pdf', dpi=300)
+plt.close()
+os.system('pdfcrop detail_mix_wide_left.pdf detail_mix_wide_left.pdf')
+
+# Plot
+fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
+ax.plot(x, np.roll(symRight, shift), 'deepskyblue', linewidth=w)
+ax.plot(x, np.roll(antisymRight, shift), 'indianred', linewidth=w)
+ax.plot(x, np.roll(mixedRight, shift), 'black', linestyle=(0, (3, 1)), linewidth=w)
+ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
+ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o", markersize=10.0)
+ax.plot(x[-shift-1], init[nx-1], 'black', marker="o", markersize=10.0)
+ax.set_xlim(xmin, xmax)
+ax.set_ylim(ymin, ymax)
+plt.savefig('detail_mix_right.pdf', format='pdf', dpi=300)
+plt.close()
+os.system('pdfcrop detail_mix_right.pdf detail_mix_right.pdf')
 
 # Plot
 fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
 ax.plot(x, np.roll(mixedLeft, shift), 'dimgray', linestyle=(0, (2, 2)), linewidth=w)
 ax.plot(x, np.roll(mixedRight, shift), 'dimgray', linestyle=(0, (2, 2)), linewidth=w)
-ax.plot(x, np.roll(final, shift), 'black', linestyle=(0, (2, 2)), linewidth=w)
+ax.plot(x, np.roll(final, shift), 'black', linestyle=(0, (3, 1)), linewidth=w)
 ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
-ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o")
-ax.plot(x[-shift-1], init[nx-1], 'black', marker="o")
-ax.set_xlim(0.0, 1.0)
+ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o", markersize=10.0)
+ax.plot(x[-shift-1], init[nx-1], 'black', marker="o", markersize=10.0)
+ax.set_xlim(xmin, xmax)
 ax.set_ylim(ymin, ymax)
 plt.savefig('detail_final.pdf', format='pdf', dpi=300)
 plt.close()
-os.system('pdfcrop detail_final.pdf detail_mix_final.pdf')
+os.system('pdfcrop detail_final.pdf detail_final.pdf')
+
+# Plot
+nL = 10
+nR = nxExt-nL
+fig,ax = plt.subplots(ncols=1, nrows=1, figsize=(8,4))
+ax.plot(x, np.roll(final, shift), 'black', linestyle=(0, (3, 1)), linewidth=w)
+ax.plot(x, np.roll(init, shift), 'black', linewidth=w)
+ax.set_xlim(xmin, xmax)
+ax.set_ylim(ymin, ymax)
+ax.set_ylabel("P(x) [solid] and E(x) [dashed]")
+# x_e
+ax.plot(x[nx+nxExt+shift-nR], final[nx+nxExt-nR], 'green', marker="o", markersize=10.0)
+ax.axvline(x=x[nx+nxExt+shift-nR], color='green', linestyle='--')
+ax.text(x[nx+nxExt+shift-nR]-0.015, final[nx+nxExt-nR]-0.03, r'$x_e$', color='green', horizontalalignment='center',verticalalignment='center', fontsize=18.0)
+# x_b^L
+ax.axvline(x=x[-shift-1], color='indianred', linestyle='--')
+ax.annotate('', xy=(x[nx+nxExt+shift-nR]+0.0005, -0.17), xytext=(x[-shift-1]-0.001, -0.17), arrowprops=dict(facecolor='indianred', shrink=0.02))
+ax.text(x[-shift-1]-0.015, init[nx-1]+0.04, r'$x_b^L$', color='indianred', horizontalalignment='center',verticalalignment='center', fontsize=18.0)
+ax.plot(x[-shift-1], init[nx-1], 'black', marker="o", markersize=10.0)
+# x_b^R
+ax.axvline(x=x[nx+nxExt+shift], color='deepskyblue', linestyle='--')
+ax.annotate('', xy=(x[nx+nxExt+shift-nR]-0.0025, -0.17), xytext=(x[nx+nxExt+shift]+0.0025, -0.17), arrowprops=dict(facecolor='deepskyblue', shrink=0.02))
+ax.text(x[nx+nxExt+shift]-0.015, init[0]+0.04, r'$x_b^R$', color='deepskyblue', horizontalalignment='center',verticalalignment='center', fontsize=18.0)
+ax.plot(x[nx+nxExt+shift], init[0], 'black', marker="o", markersize=10.0)
+# x_s^L
+ax.plot(x[-shift-1-nL], init[nx-1-nL], 'indianred', marker="o", markersize=10.0)
+ax.axvline(x=x[-shift-1-nL], color='indianred', linestyle='--')
+ax.annotate('', xy=(x[-shift-1-nL]-0.001, -0.17), xytext=(x[-shift-1]+0.0005, -0.17), arrowprops=dict(facecolor='indianred', shrink=0.02))
+ax.text(x[-shift-1-nL]-0.015, init[nx-1-nL]-0.04, r'$x_s^L$', color='indianred', horizontalalignment='center',verticalalignment='center', fontsize=18.0)
+# x_s^R
+ax.plot(x[nx+nxExt+shift+nR], final[nR], 'deepskyblue', marker="o", markersize=10.0)
+ax.axvline(x=x[nx+nxExt+shift+nR], color='deepskyblue', linestyle='--')
+ax.annotate('', xy=(x[nx+nxExt+shift+nR]+0.002, -0.17), xytext=(x[nx+nxExt+shift]-0.0025, -0.17), arrowprops=dict(facecolor='deepskyblue', shrink=0.02))
+ax.text(x[nx+nxExt+shift+nR]-0.015, final[nR]+0.04, r'$x_s^R$', color='deepskyblue', horizontalalignment='center',verticalalignment='center', fontsize=18.0)
+plt.savefig('detail_equation.pdf', format='pdf', dpi=300)
+plt.close()
+os.system('pdfcrop detail_equation.pdf detail_equation.pdf')

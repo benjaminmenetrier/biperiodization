@@ -62,7 +62,7 @@
 \renewcommand\raggedpart{\centering}
 
 \begin{document}
-\title{Biperiodization: the SEAM method}
+\title{Periodization: the SEAM method}
 \author{Benjamin Ménétrier}
 \date{Last update: \today}
 
@@ -76,7 +76,7 @@
 
 \subsection{In the NWP world}
 
-In Numerical Weather Prediction models, the biperiodization process is needed to make a large scale non-periodic 2D field periodic over a limited-area domain, in order to apply discrete Fourier transforms. For this purpose, the original domain (called the ``physical zone'') is extended on two sides. This artificial "extension zone" has to be filled with adequate values to make the whole field periodic.\\
+In Numerical Weather Prediction models, the periodization process is needed to make a large scale non-periodic 2D field periodic over a limited-area domain, in order to apply discrete Fourier transforms. For this purpose, the original domain (called the ``physical zone'') is extended on two sides. This artificial "extension zone" has to be filled with adequate values to make the whole field periodic.\\
 $  $\\
 The work of \cite{blazica_2015} reviews existing methods, and can be quickly summarized as follows:
 \begin{itemize}
@@ -90,7 +90,7 @@ In this note, we focus on methods that do not change the physical values (exclud
 
 \subsection{In a simplified framework}
 
-Biperiodization methods can be designed and tested in an idealized 1D framework, as a "gap filling" problem. The goal is to define values in a missing segment with several objectives:
+Periodization methods can be designed and tested in an idealized 1D framework, as a "gap filling" problem. The goal is to define values in a missing segment with several objectives:
 \begin{itemize}
 \item ensuring the signal continuity, and if possible the continuity of its derivatives,
 \item avoiding overshoots, i.e. values significantly out of the range of the original values,
@@ -126,12 +126,12 @@ In this first step, the signal is extended in the gap based on both symmetric or
 \item for the symmetric extension (blue), overshoots are not possible but the signal derivative continuity at the boundary is lost,
 \item for the antisymmetric extension (red), overshoots are possible but the signal first two derivatives continuity at the boundary is maintained.
 \end{itemize}
-Thus, it seems relevant to stay close to the the antisymmetric extension at to the boundary, and then converge to the symmetric extension further away, as shown with the dashed gray curve in Figure \ref{fig:detail_mix_left}. 
+Thus, it seems relevant to stay close to the antisymmetric extension at to the boundary, and then converge to the symmetric extension further away, as shown with the dashed gray curve in Figure \ref{fig:detail_mix_left}. 
 
 \begin{figure}[!ht]
 \center
 \includegraphics[width=0.7\textwidth]{detail_mix_left.pdf}
-\caption{Symmetric (blue), antisymmetric (red) and combined (dahed gray) extensions on the left side of the gap}
+\caption{Symmetric (blue), antisymmetric (red) and combined (dashed black) extensions on the left side of the gap}
 \label{fig:detail_mix_left}
 \end{figure}
 \FloatBarrier
@@ -166,7 +166,7 @@ The same procedure is applied on the right side of the gap, as shown in Figure \
 \begin{figure}[!ht]
 \center
 \includegraphics[width=0.7\textwidth]{detail_mix_right.pdf}
-\caption{Symmetric (blue), antisymmetric (red) and combined (gray) extensions on the right side of the gap}
+\caption{Symmetric (blue), antisymmetric (red) and combined (dashed black) extensions on the right side of the gap}
 \label{fig:detail_mix_right}
 \end{figure}
 \FloatBarrier
@@ -220,26 +220,15 @@ with the linear coefficients:
 \alpha^\text{sym}_i & = \left(1 - 2 c^\text{ext}_i\right) c^\text{mix}_i
 \end{align}
 
-Figure \ref{fig:base_single} shows an exemple of a smooth random 2D field biperiodized with the SEAM method.
+Figure \ref{fig:base_single} shows an exemple of a smooth random 2D field periodized with the SEAM method.
 
 \begin{figure}[!ht]
 \center
 \includegraphics[width=0.7\textwidth]{base_single.pdf}
-\caption{Smooth random 2D field biperiodized with the SEAM method, from the physical zone (P) to the extension zone (E)}
+\caption{Smooth random 2D field periodized with the SEAM method, from the physical zone (P) to the extension zone (E)}
 \label{fig:base_single}
 \end{figure}
 \FloatBarrier
-
-\section{Real case tests}
-
-\subsection{Practical implementation in IAL}
-
-In the IAL code, the SEAM method is implemented in \texttt{biper/module/eseam\_mod.F90}. Like the spline or the Boyd methods, it can be called from \texttt{biper/external/fpbipere.F90}. To use the SEAM method from the \texttt{fpbipere} interface, the following optional arguments must be specified:
-\begin{itemize}
-\item \texttt{ldseam=.true.} to activate the SEAM method
-\item \texttt{kdseam} [integer], which contains the combination width
-\item \texttt{plseam} [real(2)], which contains the extension combination and mixing lengths for the \cite{boyd_2005} ramp function.
-\end{itemize}
 
 \subsection{Methods comparison}
 The spline method (with an additional smoothing of overshoots) and the SEAM method have been compared for a low level temperature field. Figure \ref{fig:biperFromIAL} shows that the SEAM method produces a field without overshoots, while keeping the continuity at the boundaries and maintaining the original signal scales. This last property can be confirmed with a variance spectrum computed using the \cite{denis_2002} method. In Figure \ref{fig:biperFromIAL_spectra_80_11}, the SEAM spectrum is closer to the original than the spline spectrum.
@@ -247,7 +236,7 @@ The spline method (with an additional smoothing of overshoots) and the SEAM meth
 \begin{figure}[!ht]
 \center
 \includegraphics[width=\textwidth]{biperFromIAL.jpg}
-\caption{Original non-periodic field (right), biperiodized with the spline+smooth method (center) or the SEAM method (left)}
+\caption{Original non-periodic field (right), bi-periodized with the spline+smooth method (center) or the SEAM method (left)}
 \label{fig:biperFromIAL}
 \end{figure}
 \FloatBarrier
@@ -259,10 +248,6 @@ The spline method (with an additional smoothing of overshoots) and the SEAM meth
 \label{fig:biperFromIAL_spectra_80_11}
 \end{figure}
 \FloatBarrier
-
-\section{Conclusions}
-
-TBD
 
 \bibliographystyle{mybib-en}
 \bibliography{biperiodization}
